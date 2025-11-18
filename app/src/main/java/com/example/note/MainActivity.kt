@@ -23,6 +23,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import android.content.Context
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.example.note.data.RetrofitInstance
+import com.example.note.data.ChatRequest
+import com.example.note.data.Message
+import androidx.compose.material.icons.automirrored.filled.Send
+import android.util.Log
+import retrofit2.HttpException
+import androidx.compose.material.icons.filled.Info
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +62,7 @@ fun NavigationHost(navController: NavHostController, modifier: Modifier = Modifi
         composable("chat") { ChatScreen(modifier) }
         composable("notes") { NotesScreen(modifier) }
         composable("api") { ApiSettingsScreen(modifier) }
+        composable("test") { ApiKeyTestScreen(modifier) }
     }
 }
 
@@ -74,6 +89,12 @@ fun BottomNavigationBar(navController: NavHostController) {
             icon = { Icon(Icons.Default.Settings, contentDescription = "大模型") },
             label = { Text("大模型") }
         )
+        NavigationBarItem(
+            selected = currentRoute == "test",
+            onClick = { navController.navigate("test") },
+            icon = { Icon(Icons.Default.Info, contentDescription = "测试") },
+            label = { Text("测试") }
+        )
     }
 }
 
@@ -97,7 +118,8 @@ fun NotesScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun ApiSettingsScreen(modifier: Modifier = Modifier) {
-    var apiKey by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var apiKey by remember { mutableStateOf(getApiKey(context)) }
     var savedMessage by remember { mutableStateOf("") }
 
     Column(modifier = modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -106,13 +128,13 @@ fun ApiSettingsScreen(modifier: Modifier = Modifier) {
         TextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = { Text("输入 API Key") },
+            label = { Text("输入 OpenAI API Key") },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
         Button(onClick = {
-            // 模拟保存（后续整合真实存储）
-            savedMessage = "API Key 已保存: $apiKey"
+            saveApiKey(context, apiKey)
+            savedMessage = "API Key 已保存"
         }) {
             Text("保存")
         }
@@ -123,10 +145,24 @@ fun ApiSettingsScreen(modifier: Modifier = Modifier) {
     }
 }
 
+private fun saveApiKey(context: Context, key: String) {
+    val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+    prefs.edit().putString("api_key", key).apply()
+}
+
+private fun getApiKey(context: Context): String {
+    val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+    return prefs.getString("api_key", "") ?: ""
+}
+
+// 更新 ChatScreen
 @Composable
 fun ChatScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     var inputText by remember { mutableStateOf("") }
-    val messages = remember { mutableStateListOf<String>() }
+    val messages = remember { mutableStateListOf<Message>() }
+    var isLoading by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -137,10 +173,16 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(16.dp),
-            reverseLayout = true // 最新消息在底部
+            reverseLayout = true
         ) {
-            items(messages.reversed()) { message ->
-                Text(text = message, modifier = Modifier.padding(4.dp))
+            items(messages.reversed()) { msg ->
+                Text(
+                    text = "${msg.role.replaceFirstChar { it.titlecase() }}: ${msg.content}",
+                    modifier = Modifier.padding(4.dp)
+                )
+            }
+            if (isLoading) {
+                item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
             }
         }
 
@@ -157,15 +199,43 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                 label = { Text("输入消息") }
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = {
-                if (inputText.isNotEmpty()) {
-                    messages.add("用户: $inputText")
-                    // 临时模拟 AI 回复
-                    messages.add("AI: 收到你的消息: $inputText")
+            IconButton(onClick = {
+                if (inputText.isNotEmpty() && !isLoading) {
+                    val userMsg = Message("user", inputText)
+                    messages.add(userMsg)
                     inputText = ""
+                    isLoading = true
+
+                    coroutineScope.launch {
+                        try {
+                            val apiKey = getApiKey(context)
+                            if (apiKey.isEmpty()) {
+                                messages.add(Message("system", "错误: 请先设置 API Key"))
+                                return@launch
+                            }
+
+                            val response = withContext(Dispatchers.IO) {
+                                val requestMessages = messages.toMutableList()
+                                if (requestMessages.isEmpty() || requestMessages.first().role != "system") {
+                                    requestMessages.add(0, Message("system", "You are a helpful assistant."))
+                                }
+                                RetrofitInstance.api.getChatCompletion(
+                                    "Bearer $apiKey",
+                                    ChatRequest(model = "deepseek-chat", messages = requestMessages)
+                                )
+                            }
+                            val aiReply = response.choices.firstOrNull()?.message?.content ?: "无回复"
+                            messages.add(Message("assistant", aiReply))
+                        } catch (e: Exception) {
+                            android.util.Log.e("ChatScreen", "API Error: ${e.message}, Stack: ${e.stackTraceToString()}", e)
+                            messages.add(Message("system", "错误: ${e.message}"))
+                        } finally {
+                            isLoading = false
+                        }
+                    }
                 }
             }) {
-                Text("发送")
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "发送")
             }
         }
     }
@@ -184,5 +254,56 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 fun GreetingPreview() {
     NoteTheme {
         Greeting("Android")
+    }
+}
+
+@Composable
+fun ApiKeyTestScreen(modifier: Modifier = Modifier) {
+    var apiKey by remember { mutableStateOf("") }
+    var testResult by remember { mutableStateOf("") }
+    val coroutineScope = rememberCoroutineScope()
+
+    Column(modifier = modifier.padding(16.dp)) {
+        Text("测试 DeepSeek API Key")
+        Spacer(modifier = Modifier.height(8.dp))
+        TextField(
+            value = apiKey,
+            onValueChange = { apiKey = it },
+            label = { Text("输入 API Key") }
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = {
+            coroutineScope.launch {
+                testResult = testApiKey(apiKey)
+            }
+        }) {
+            Text("测试")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(testResult)
+    }
+}
+
+suspend fun testApiKey(key: String): String {
+    return try {
+        val response = RetrofitInstance.api.getChatCompletion(
+            "Bearer $key",
+            ChatRequest(
+                model = "deepseek-chat",
+                messages = listOf(
+                    Message("system", "You are a helpful assistant."),
+                    Message("user", "Hello!")
+                )
+            )
+        )
+        if (response.choices.isNotEmpty()) {
+            "API Key 有效！回复: ${response.choices[0].message.content}"
+        } else {
+            "API Key 有效，但无回复"
+        }
+    } catch (e: HttpException) {
+        "错误: ${e.code()} - ${e.message()} (可能是 Key 无效或权限问题)"
+    } catch (e: Exception) {
+        "错误: ${e.message} (网络或连接问题)"
     }
 }

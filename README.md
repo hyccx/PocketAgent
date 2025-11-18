@@ -51,17 +51,24 @@
 - **本地存储**：Room – 理由：集成 SQLite，提供类型安全查询，支持 LiveData/Flow 观察变化。
 - **依赖注入**：Hilt（可选） – 理由：简化组件依赖管理。
 - **大模型 API**：假设使用 OpenAI API（需用户提供 API Key）；可扩展支持其他 API。
+- **API 测试**：添加 ApiKeyTestScreen 到 MainActivity.kt，支持验证 DeepSeek API Key 有效性。
 
 ## 进度跟踪表
 | 模块名称          | 状态     | 备注 |
 |-------------------|----------|------|
 | 用户输入界面      | 已完成   | 已补全UI，包括笔记和API页面 |
-| API 调用          | 未开始   |      |
-| 显示回答          | 未开始   |      |
+| API 调用          | 已完成   | 使用 Retrofit 整合 OpenAI |
+| 显示回答          | 已完成   | 在聊天界面显示真实回复 |
 | 本地存储对话      | 未开始   |      |
 | 历史对话查看      | 未开始   |      |
 
 ## 问题记录
-- **问题**：笔记和大模型页面UI不完整，仅占位文本。
-- **原因**：初始实现为占位，需补全基本交互元素。
-- **解决方案**：在 MainActivity.kt 中添加 LazyColumn（笔记列表）和 TextField+Button（API 输入），使用 remember 模拟状态。
+- **问题**：编译警告 - String.capitalize() 弃用 和 Icons.Filled.Send 弃用；发送消息后 App 闪退。
+- **原因**：Kotlin 版本更新导致 API 弃用；闪退可能由于缺少互联网权限或 API 调用异常未处理。
+- **解决方案**：更新 MainActivity.kt 使用 replaceFirstChar 和 AutoMirrored.Send；添加 Log.e 日志；在 AndroidManifest.xml 添加 <uses-permission android:name="android.permission.INTERNET" />。
+- **问题**：API 调用超时 - failed to connect after 10000ms。
+- **原因**：网络不稳定、地区限制或默认超时太短。
+- **解决方案**：在 ApiService.kt 添加 OkHttpClient 配置，延长超时到 30s 并启用重试；建议使用 VPN。
+- **问题**：聊天界面 API 调用返回 HTTP 400 (Bad Request)。
+- **原因**：请求缺少 system message 或完整上下文，导致格式无效。
+- **解决方案**：在 MainActivity.kt 的 ChatScreen 中添加默认 system 提示，并发送完整 messages 列表。
