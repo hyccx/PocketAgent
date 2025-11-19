@@ -24,9 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import android.content.Context
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,9 +32,23 @@ import com.example.note.data.RetrofitInstance
 import com.example.note.data.ChatRequest
 import com.example.note.data.Message
 import androidx.compose.material.icons.automirrored.filled.Send
-import android.util.Log
 import retrofit2.HttpException
 import androidx.compose.material.icons.filled.Info
+import com.example.note.data.AppDatabase
+import com.example.note.data.StoredMessage
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateOf
+import java.util.Locale
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import androidx.compose.material.icons.filled.Check
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -98,20 +110,94 @@ fun BottomNavigationBar(navController: NavHostController) {
     }
 }
 
+// 自定义消息气泡（简化版，无 Card）
 @Composable
-fun NotesScreen(modifier: Modifier = Modifier) {
-    // 占位历史对话数据（后续替换为真实数据库）
-    val historyMessages = remember { mutableStateListOf("历史对话1: 用户问答", "历史对话2: AI 回复", "历史对话3: 更多...") }
+fun MessageBubble(msg: Message, timestamp: Long? = null) {
+    val isUser = msg.role == "user"
+    val backgroundColor = if (isUser) Color(0xFF1976D2) else Color(0xFF616161)
+    val textColor = Color.White
+    val alignment = if (isUser) Arrangement.End else Arrangement.Start
+    val textAlign = if (isUser) TextAlign.End else TextAlign.Start
 
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        Text("笔记 - 本地存储对话", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(8.dp))
-        LazyColumn {
-            items(historyMessages) { message ->
-                Card(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
-                    Text(message, modifier = Modifier.padding(16.dp))
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = alignment) {
+        Box(
+            modifier = Modifier
+                .padding(8.dp)
+                .background(backgroundColor, RoundedCornerShape(24.dp)) // 增加圆润度
+                .animateContentSize()
+                .padding(8.dp) // 减少内间距，使更简洁
+        ) {
+            Column {
+                Text(
+                    text = msg.content,
+                    color = textColor,
+                    fontSize = 16.sp,
+                    textAlign = textAlign
+                )
+                timestamp?.let {
+                    Text(
+                        "时间: ${SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(it))}",
+                        color = textColor.copy(alpha = 0.7f),
+                        fontSize = 12.sp
+                    )
                 }
             }
+        }
+    }
+}
+
+// NotesScreen 更新
+@Composable
+fun NotesScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val db = remember { AppDatabase.getDatabase(context) }
+    var messageList by remember { mutableStateOf(listOf<StoredMessage>()) }
+    val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        db.messageDao().getAllMessages().collectLatest { messages ->
+            messageList = messages.sortedByDescending { it.timestamp } // 从新到旧
+        }
+    }
+
+    // 分组函数：按时间间隔分组（< 5min 为同一会话）
+    val groupedConversations = messageList.fold(mutableListOf<MutableList<StoredMessage>>()) { groups, msg ->
+        if (groups.isEmpty() || (groups.last().last().timestamp - msg.timestamp > 5 * 60 * 1000)) {
+            groups.add(mutableListOf(msg))
+        } else {
+            groups.last().add(msg)
+        }
+        groups
+    }.reversed() // 确保从新到旧
+
+    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
+        Text("历史对话查看", style = MaterialTheme.typography.headlineMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyColumn {
+            items(groupedConversations) { conversation ->
+                var expanded by remember { mutableStateOf(false) }
+                val firstTimestamp = conversation.firstOrNull()?.timestamp ?: 0L
+                val title = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(firstTimestamp)) + " (${conversation.size} 条)"
+
+                Card(modifier = Modifier.fillMaxWidth().padding(4.dp).animateContentSize().clickable { expanded = !expanded }) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(title, style = MaterialTheme.typography.titleMedium)
+                        if (expanded) {
+                            conversation.forEach { msg ->
+                                MessageBubble(Message(msg.role, msg.content), msg.timestamp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = {
+            coroutineScope.launch {
+                db.messageDao().deleteAll()
+                messageList = emptyList()
+            }
+        }) {
+            Text("清空历史")
         }
     }
 }
@@ -128,8 +214,10 @@ fun ApiSettingsScreen(modifier: Modifier = Modifier) {
         TextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = { Text("输入 OpenAI API Key") },
-            modifier = Modifier.fillMaxWidth()
+            label = { Text("输入 DeepSeek API Key") },
+            modifier = Modifier.fillMaxWidth(),
+            isError = apiKey.isEmpty() && savedMessage.isEmpty(), // 错误提示
+            trailingIcon = { if (apiKey.isNotEmpty()) Icon(Icons.Filled.Check, contentDescription = "有效") }
         )
         Spacer(modifier = Modifier.height(8.dp))
         Button(onClick = {
@@ -176,13 +264,14 @@ fun ChatScreen(modifier: Modifier = Modifier) {
             reverseLayout = true
         ) {
             items(messages.reversed()) { msg ->
-                Text(
-                    text = "${msg.role.replaceFirstChar { it.titlecase() }}: ${msg.content}",
-                    modifier = Modifier.padding(4.dp)
-                )
+                MessageBubble(msg)
             }
             if (isLoading) {
-                item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
             }
         }
 
@@ -196,7 +285,10 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                 value = inputText,
                 onValueChange = { inputText = it },
                 modifier = Modifier.weight(1f),
-                label = { Text("输入消息") }
+                shape = RoundedCornerShape(24.dp),
+                label = { Text("输入消息", color = Color.Gray) } // 提示词灰色
+
+
             )
             Spacer(modifier = Modifier.width(8.dp))
             IconButton(onClick = {
@@ -226,6 +318,11 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                             }
                             val aiReply = response.choices.firstOrNull()?.message?.content ?: "无回复"
                             messages.add(Message("assistant", aiReply))
+                            val db = AppDatabase.getDatabase(context)
+                            coroutineScope.launch {
+                                db.messageDao().insert(StoredMessage(role = userMsg.role, content = userMsg.content))
+                                db.messageDao().insert(StoredMessage(role = "assistant", content = aiReply))
+                            }
                         } catch (e: Exception) {
                             android.util.Log.e("ChatScreen", "API Error: ${e.message}, Stack: ${e.stackTraceToString()}", e)
                             messages.add(Message("system", "错误: ${e.message}"))

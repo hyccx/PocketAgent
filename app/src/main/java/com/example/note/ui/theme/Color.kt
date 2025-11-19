@@ -9,3 +9,12 @@ val Pink80 = Color(0xFFEFB8C8)
 val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
+
+val Primary = Color(0xFF0D47A1)
+val Secondary = Color(0xFF424242)
+val Background = Color(0xFF121212)
+val Surface = Color(0xFF1E1E1E)
+val OnPrimary = Color.White
+val OnSecondary = Color.White
+val OnBackground = Color.White
+val OnSurface = Color.White

@@ -52,17 +52,21 @@
 - **依赖注入**：Hilt（可选） – 理由：简化组件依赖管理。
 - **大模型 API**：假设使用 OpenAI API（需用户提供 API Key）；可扩展支持其他 API。
 - **API 测试**：添加 ApiKeyTestScreen 到 MainActivity.kt，支持验证 DeepSeek API Key 有效性。
+- **App 图标**：优化为 AI 主题，背景蓝色，前景聊天泡泡形状（修改 ic_launcher_background.xml 和 ic_launcher_foreground.xml）。
 
 ## 进度跟踪表
 | 模块名称          | 状态     | 备注 |
 |-------------------|----------|------|
-| 用户输入界面      | 已完成   | 已补全UI，包括笔记和API页面 |
-| API 调用          | 已完成   | 使用 Retrofit 整合 OpenAI |
+| 用户输入界面      | 已完成   | 气泡更圆润，输入提示灰色 |
+| API 调用          | 已完成   | 使用 Retrofit 整合 DeepSeek |
 | 显示回答          | 已完成   | 在聊天界面显示真实回复 |
-| 本地存储对话      | 未开始   |      |
-| 历史对话查看      | 未开始   |      |
+| 本地存储对话      | 已完成   | 使用 Room 存储消息，支持日志查看 |
+| 历史对话查看      | 已完成   | 按会话分组，每个会话可展开，从新到旧排列 |
 
 ## 问题记录
+- **问题**：Gradle 依赖解析失败 - Failed to resolve androidx.room 库。
+- **原因**：依赖未指定版本或未使用版本目录。
+- **解决方案**：在 libs.versions.toml 添加 Room 版本；在 build.gradle.kts 使用 alias(libs.room...) 和 ksp for compiler。
 - **问题**：编译警告 - String.capitalize() 弃用 和 Icons.Filled.Send 弃用；发送消息后 App 闪退。
 - **原因**：Kotlin 版本更新导致 API 弃用；闪退可能由于缺少互联网权限或 API 调用异常未处理。
 - **解决方案**：更新 MainActivity.kt 使用 replaceFirstChar 和 AutoMirrored.Send；添加 Log.e 日志；在 AndroidManifest.xml 添加 <uses-permission android:name="android.permission.INTERNET" />。
@@ -72,3 +76,18 @@
 - **问题**：聊天界面 API 调用返回 HTTP 400 (Bad Request)。
 - **原因**：请求缺少 system message 或完整上下文，导致格式无效。
 - **解决方案**：在 MainActivity.kt 的 ChatScreen 中添加默认 system 提示，并发送完整 messages 列表。
+- **问题**：Script compilation error - Unresolved reference: ksp in build.gradle.kts。
+- **原因**：KSP 插件未在 libs.versions.toml 中定义。
+- **解决方案**：在 libs.versions.toml 添加 [plugins] ksp 定义，并指定版本。
+- **问题**：重复出现 Unresolved reference: ksp。
+- **原因**：libs.versions.toml 更新未生效或 Gradle 缓存问题。
+- **解决方案**：重新定义 KSP 在 libs.versions.toml，并运行 ./gradlew clean 清除缓存，然后重新同步。
+- **问题**：Plugin not found for KSP version '2.0.21-1.0.24'。
+- **原因**：无效的 KSP 版本（未发布）。
+- **解决方案**：在 libs.versions.toml 将 kotlin 设为 "2.0.0"，ksp 设为 "2.0.0-1.0.21"；重新同步 Gradle。
+- **问题**：NotesScreen 编译错误 - type mismatch, destructuring, unresolved reference.
+- **原因**：groupBy 键类型为 Long 而非 Int；destructuring 不匹配 Map.Entry；Date 构造函数歧义；composable 调用上下文错误。
+- **解决方案**：明确键为 Long，使用 grouped.keys.toList() 和 grouped[day]；指定 Date(Long)；确保所有 Text 在 composable 块内。
+- **问题**：Overload resolution ambiguity for Icon；Unresolved reference 'Check'；Argument type mismatch for align。
+- **原因**：trailingIcon Icon 调用歧义；Check 图标未正确导入；align 用于错误上下文。
+- **解决方案**：使用 Icons.Filled.Check 并添加导入；使用 Box 居中 ProgressIndicator。
