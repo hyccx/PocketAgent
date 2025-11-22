@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeAllMask"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagRequestTouchExplorationMode"
+    android:canControlMagnification="true"
+    android:canPerformGestures="true"
+    android:canRetrieveWindowContent="true"
+    android:canRequestEnhancedWebAccessibility="true"
+    android:canRequestTouchExplorationMode="true"
+    android:description="@string/floating_ball_service_description"
+    android:notificationTimeout="100"
+    android:packageNames="com.example.note"
+    android:settingsActivity="com.example.note.SettingsActivity" />

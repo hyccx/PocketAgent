@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Date
 import androidx.compose.material.icons.filled.Check
+import android.util.Log
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -286,9 +287,7 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                 onValueChange = { inputText = it },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(24.dp),
-                label = { Text("输入消息", color = Color.Gray) } // 提示词灰色
-
-
+                label = { Text("输入消息", color = Color.Gray) }
             )
             Spacer(modifier = Modifier.width(8.dp))
             IconButton(onClick = {
@@ -319,12 +318,13 @@ fun ChatScreen(modifier: Modifier = Modifier) {
                             val aiReply = response.choices.firstOrNull()?.message?.content ?: "无回复"
                             messages.add(Message("assistant", aiReply))
                             val db = AppDatabase.getDatabase(context)
-                            coroutineScope.launch {
-                                db.messageDao().insert(StoredMessage(role = userMsg.role, content = userMsg.content))
-                                db.messageDao().insert(StoredMessage(role = "assistant", content = aiReply))
-                            }
+                            db.messageDao().insert(StoredMessage(role = userMsg.role, content = userMsg.content, timestamp = System.currentTimeMillis()))
+                            db.messageDao().insert(StoredMessage(role = "assistant", content = aiReply, timestamp = System.currentTimeMillis()))
+                        } catch (e: HttpException) {
+                            Log.e("ChatScreen", "HTTP Error: ${e.code()} - ${e.message()}")
+                            messages.add(Message("system", "HTTP 错误: ${e.message()}"))
                         } catch (e: Exception) {
-                            android.util.Log.e("ChatScreen", "API Error: ${e.message}, Stack: ${e.stackTraceToString()}", e)
+                            Log.e("ChatScreen", "General Error: ${e.message}", e)
                             messages.add(Message("system", "错误: ${e.message}"))
                         } finally {
                             isLoading = false

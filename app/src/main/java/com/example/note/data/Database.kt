@@ -16,7 +16,8 @@ data class StoredMessage(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val role: String,
     val content: String,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val conversationId: Long = 0L
 )
 
 @Dao
@@ -31,7 +32,7 @@ interface MessageDao {
     suspend fun deleteAll()
 }
 
-@Database(entities = [StoredMessage::class], version = 1, exportSchema = false)
+@Database(entities = [StoredMessage::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun messageDao(): MessageDao
 
@@ -45,7 +46,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "app_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

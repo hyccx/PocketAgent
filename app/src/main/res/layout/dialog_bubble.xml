@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@android:color/transparent"
+    android:clickable="false"
+    android:focusable="false"
+    android:padding="12dp">
+
+    <ScrollView
+        android:id="@+id/dialog_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:fadingEdgeLength="8dp"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="none"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:id="@+id/dialog_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:clickable="false"
+            android:focusable="false"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:id="@+id/user_bubble"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginStart="120dp"
+                android:layout_marginEnd="100dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bubble_user"
+                android:padding="10dp"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:clickable="false"
+                android:focusable="false" />
+
+            <TextView
+                android:id="@+id/ai_bubble"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start"
+                android:layout_marginEnd="48dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bubble_ai"
+                android:padding="10dp"
+                android:textColor="#1E1E1E"
+                android:textSize="16sp"
+                android:clickable="false"
+                android:focusable="false" />
+
+        </LinearLayout>
+
+    </ScrollView>
+</LinearLayout>

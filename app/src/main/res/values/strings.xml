@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">note</string>
+    <!-- 现有字符串，如果有 -->
+    <string name="app_name">Note</string>
+    <!-- 新增 -->
+    <string name="floating_ball_service_description">启用悬浮球以进行全局 AI 交互，包括输入和 OCR 识别。</string>
+    <string name="floating_ball_service_name">Floating Ball Service</string>
 </resources>
