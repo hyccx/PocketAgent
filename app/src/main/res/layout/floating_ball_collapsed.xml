@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="27dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ios_capsule_background"
+    android:clipToOutline="true"
+    android:padding="6dp"
+    android:minHeight="90dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- 小球容器 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:layout_gravity="center_vertical"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <!-- 聊天功能小球 -->
+        <View
+            android:id="@+id/ball_toggle"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:background="@drawable/ball_toggle_color"
+            android:layout_marginBottom="8dp" />
+
+        <!-- 新建对话功能小球 -->
+        <View
+            android:id="@+id/ball_new"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:background="@drawable/ball_new_color"
+            android:layout_marginBottom="8dp" />
+
+        <!-- OCR功能小球 -->
+        <View
+            android:id="@+id/ball_ocr"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:background="@drawable/ball_ocr_color"
+            android:layout_marginBottom="8dp" />
+
+        <!-- 关闭功能小球 -->
+        <View
+            android:id="@+id/ball_close"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:background="@drawable/ball_close_color" />
+    </LinearLayout>
+</FrameLayout>
+

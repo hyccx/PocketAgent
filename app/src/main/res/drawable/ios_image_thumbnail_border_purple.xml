@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- 图片缩略图边框：紫色 -->
+    <solid android:color="#F2F2F7" />
+    <corners android:radius="12dp" />
+    <stroke
+        android:width="2dp"
+        android:color="#AF52DE" />
+</shape>
+

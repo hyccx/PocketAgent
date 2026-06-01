@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.BIND_ACCESSIBILITY_SERVICE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 屏幕截屏：使用AccessibilityService的takeScreenshot方法（Android 9.0+），无需额外权限 -->
+    <!-- 相册权限：Android 13+需要READ_MEDIA_IMAGES，Android 10-12需要READ_EXTERNAL_STORAGE -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application
         android:allowBackup="true"
@@ -28,6 +33,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 透明的图片选择Activity（旧版，保留用于兼容） -->
+        <activity
+            android:name=".ImagePickerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:launchMode="singleTask" />
+
+        <!-- 相册选择Activity（新版，类似微信、豆包） -->
+        <activity
+            android:name=".ImageGalleryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Note"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:excludeFromRecents="false"
+            android:finishOnTaskLaunch="false" />
 
         <service
             android:name=".FloatingBallService"

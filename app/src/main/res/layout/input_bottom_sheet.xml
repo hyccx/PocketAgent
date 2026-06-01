@@ -1,24 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@android:color/transparent">
+
+    <!-- 图片预览区域（横向滚动，在输入框上方） -->
+    <HorizontalScrollView
+        android:id="@+id/image_preview_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:visibility="gone"
+        android:scrollbars="none"
+        android:fadeScrollbars="false"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:translationY="-60dp"
+        android:background="@drawable/ios_preview_scroll_border_green">
+
+        <LinearLayout
+            android:id="@+id/image_preview_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/ios_preview_container_border_orange">
+
+            <!-- 图片缩略图列表将动态添加到这里 -->
+
+        </LinearLayout>
+
+    </HorizontalScrollView>
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="80dp"
     android:orientation="horizontal"
-    android:padding="16dp"
-    android:background="@drawable/round_shape">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="0dp"    
+        android:background="@drawable/ios_input_layout_border_yellow"
+    android:gravity="top|center_vertical">
 
     <EditText
         android:id="@+id/input_text"
         android:layout_width="0dp"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:maxHeight="200dp"
+            android:background="@drawable/ios_input_border_blue"
+        android:gravity="top|start"
         android:hint="输入消息"
-        android:background="@drawable/round_shape"
-        android:padding="8dp" />
+            android:textColor="#1C1C1E"
+            android:textColorHint="#8E8E93"
+            android:textSize="16sp"
+            android:padding="14dp"
+        android:inputType="textMultiLine|textCapSentences"
+        android:scrollbars="vertical"
+            android:overScrollMode="always"
+            android:lineSpacingExtra="2dp" />
 
-    <Button
+        <ImageButton
         android:id="@+id/send_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/blue_round_shape"
-        android:text="发送" />
+            android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:layout_gravity="top"
+            android:background="@drawable/ios_circle_button_border_red"
+            android:src="@drawable/ic_add_circle"
+            android:contentDescription="发送或添加"
+            android:scaleType="centerInside"
+            android:padding="12dp" />
+
 </LinearLayout>
+
+</FrameLayout>

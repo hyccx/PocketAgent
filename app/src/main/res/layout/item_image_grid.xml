@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="2dp">
+
+    <!-- 图片 -->
+    <ImageView
+        android:id="@+id/img_thumbnail"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:background="#F2F2F7"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!-- 选中状态遮罩层（半透明蓝色） -->
+    <View
+        android:id="@+id/view_selected_overlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#40007AFF"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/img_thumbnail"
+        app:layout_constraintBottom_toBottomOf="@id/img_thumbnail"
+        app:layout_constraintStart_toStartOf="@id/img_thumbnail"
+        app:layout_constraintEnd_toEndOf="@id/img_thumbnail" />
+
+    <!-- 选中状态指示器（右上角圆圈+数字） -->
+    <View
+        android:id="@+id/view_selected_indicator"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:background="@drawable/ios_selected_circle"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="4dp" />
+
+    <!-- 选中数字（子任务4中实现） -->
+    <TextView
+        android:id="@+id/tv_selected_number"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/view_selected_indicator"
+        app:layout_constraintBottom_toBottomOf="@id/view_selected_indicator"
+        app:layout_constraintStart_toStartOf="@id/view_selected_indicator"
+        app:layout_constraintEnd_toEndOf="@id/view_selected_indicator" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+

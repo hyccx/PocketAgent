@@ -69,4 +69,17 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
+    
+    // ML Kit Text Recognition dependencies
+    // 基础文本识别（支持多种语言，包括英文、中文等）
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // 中文文本识别（可选，如果需要更好的中文识别效果）
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    
+    // RecyclerView and ConstraintLayout for ImageGalleryActivity
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    
+    // Glide for image loading
+    implementation("com.github.bumptech.glide:glide:4.16.0")
 }

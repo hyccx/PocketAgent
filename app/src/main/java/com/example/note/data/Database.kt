@@ -20,6 +20,7 @@ data class StoredMessage(
     val conversationId: Long = 0L
 )
 
+
 @Dao
 interface MessageDao {
     @Insert
@@ -30,9 +31,26 @@ interface MessageDao {
 
     @Query("DELETE FROM messages")
     suspend fun deleteAll()
+    
+    // 删除单个消息
+    @Query("DELETE FROM messages WHERE id = :messageId")
+    suspend fun deleteMessage(messageId: Int)
+    
+    // 按会话ID删除
+    @Query("DELETE FROM messages WHERE conversationId = :conversationId")
+    suspend fun deleteByConversationId(conversationId: Long)
+    
+    // 按内容搜索
+    @Query("SELECT * FROM messages WHERE content LIKE '%' || :query || '%' ORDER BY timestamp DESC")
+    fun searchMessages(query: String): Flow<List<StoredMessage>>
+    
+    // 按会话ID查询
+    @Query("SELECT * FROM messages WHERE conversationId = :conversationId ORDER BY timestamp ASC")
+    fun getMessagesByConversationId(conversationId: Long): Flow<List<StoredMessage>>
 }
 
-@Database(entities = [StoredMessage::class], version = 3, exportSchema = false)
+
+@Database(entities = [StoredMessage::class], version = 5, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun messageDao(): MessageDao
 

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/ios_menu_background"
+    android:padding="16dp"
+    android:paddingBottom="24dp">
+
+    <!-- 相册按钮 -->
+    <Button
+        android:id="@+id/menu_gallery_button"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/ios_menu_item"
+        android:text="相册"
+        android:textColor="#1C1C1E"
+        android:textSize="16sp"
+        android:drawableStart="@drawable/ic_image"
+        android:drawablePadding="12dp"
+        android:gravity="start|center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp" />
+
+    <!-- 截图按钮（可选功能） -->
+    <Button
+        android:id="@+id/menu_screenshot_button"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/ios_menu_item"
+        android:text="截图"
+        android:textColor="#1C1C1E"
+        android:textSize="16sp"
+        android:drawableStart="@drawable/ic_camera"
+        android:drawablePadding="12dp"
+        android:gravity="start|center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp" />
+
+</LinearLayout>
+
